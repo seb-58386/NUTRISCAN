@@ -13,3 +13,33 @@ button,input{font:inherit}button{touch-action:manipulation}button:focus-visible,
 .boot-splash{position:fixed;inset:0;z-index:100;background:linear-gradient(155deg,#fbfefb,#e5f7eb);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .35s ease,visibility .35s ease}.boot-splash img{width:116px;height:116px;object-fit:contain;border-radius:28px;box-shadow:0 16px 38px rgba(15,94,48,.14)}.boot-splash strong{font-size:23px;letter-spacing:1.2px;color:#104b2b}.boot-splash strong span{color:#29a85f}.boot-splash p{margin:0;color:#64786b;font-size:14px}.boot-loader{width:116px;height:4px;border-radius:9px;background:#d5eadb;overflow:hidden;margin-top:18px}.boot-loader i{display:block;width:42%;height:100%;background:#22a45d;border-radius:9px;animation:bootprogress 1.15s ease-in-out infinite alternate}@keyframes bootprogress{from{transform:translateX(-10%)}to{transform:translateX(150%)}}.boot-hidden{opacity:0;visibility:hidden;pointer-events:none}
 @media(min-width:600px){.app-shell{box-shadow:0 0 50px rgba(20,60,35,.08)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* NUTRISCAN v3 — calmer, clearer product-discovery interface */
+:root{--green:#27834d;--green2:#45a96b;--ink:#24332a;--muted:#6b786f;--bg:#f6f8f5;--line:#e7ece7}
+body{background:#f6f8f5;color:var(--ink)}.app-shell{background:#f6f8f5}.topbar{background:#f6f8f5}.brand-mark{background:#27834d}
+.welcome h1{letter-spacing:-1.3px}.scan-hero{background:#27834d;border-radius:18px;box-shadow:0 8px 20px #27834d20}.scan-hero b{font-size:17px}.scan-hero small{font-size:13px}
+.daily-card,.product-row,.settings-card{border-radius:18px}.section-heading{margin-top:28px}.section-heading h2{letter-spacing:-.3px}
+.camera-card{height:min(58vh,420px);min-height:290px;background:#17231b;border-radius:22px;isolation:isolate;overflow:hidden}
+#scannerVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#17231b;z-index:1}
+.scan-frame{position:absolute;z-index:2;width:min(82%,340px);height:112px;border:0;border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.34);outline:1px solid rgba(255,255,255,.72);background:transparent}
+.scan-frame i{display:none}.scan-line{left:0;right:0;top:50%;height:2px;background:#8df0ad;box-shadow:0 0 9px #8df0ad;animation:none;opacity:.95}
+.camera-caption{z-index:3;bottom:15px;font-size:13px;background:rgba(0,0,0,.62);padding:8px 13px;border-radius:20px;color:#fff}
+.score-card{background:#e9f5ed;color:#215c38;border:1px solid #d8eadc;box-shadow:none}.score-circle{border:5px solid #b7d9c1;background:#fff;color:#267a47}.score-copy p{color:#4f705a}.score-good{background:#e9f5ed;border-color:#d7ebdd;color:#215c38}.score-mid{background:#fff4df;border-color:#f3e3bd;color:#825b18}.score-mid .score-circle{border-color:#f0d79d;color:#986b18}.score-low{background:#fbecea;border-color:#f1d7d3;color:#963e37}.score-low .score-circle{border-color:#eabbb5;color:#b34c43}
+.score-copy b{font-size:18px}.score-copy p{font-size:13px;line-height:1.55}.report-section{box-shadow:0 2px 9px rgba(29,63,39,.035)}.nutri-cell{background:#f5f8f5}.risk{font-size:10px}.report-product h2{font-size:21px}.report-product p{font-size:13px}.tag{font-size:11px}
+.boot-splash{background:#f6faf6}.boot-splash img{box-shadow:none}.boot-loader i{background:#27834d}
+@media(prefers-reduced-motion:reduce){.scan-line{animation:none}}
+
+/* NUTRISCAN v3 — calmer, clearer product-discovery interface */
+:root{--green:#27834d;--green2:#45a96b;--ink:#24332a;--muted:#6b786f;--bg:#f6f8f5;--line:#e7ece7}
+body{background:#f6f8f5;color:var(--ink)}.app-shell{background:#f6f8f5}.topbar{background:#f6f8f5}.brand-mark{background:#27834d}
+.welcome h1{letter-spacing:-1.3px}.scan-hero{background:#27834d;border-radius:18px;box-shadow:0 8px 20px #27834d20}.scan-hero b{font-size:17px}.scan-hero small{font-size:13px}
+.daily-card,.product-row,.settings-card{border-radius:18px}.section-heading{margin-top:28px}.section-heading h2{letter-spacing:-.3px}
+.camera-card{height:min(58vh,420px);min-height:290px;background:#17231b;border-radius:22px;isolation:isolate;overflow:hidden}
+#scannerVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#17231b;z-index:1}
+.scan-frame{position:absolute;z-index:2;width:min(82%,340px);height:112px;border:0;border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.34);outline:1px solid rgba(255,255,255,.72);background:transparent}
+.scan-frame i{display:none}.scan-line{left:0;right:0;top:50%;height:2px;background:#8df0ad;box-shadow:0 0 9px #8df0ad;animation:none;opacity:.95}
+.camera-caption{z-index:3;bottom:15px;font-size:13px;background:rgba(0,0,0,.62);padding:8px 13px;border-radius:20px;color:#fff}
+.score-card{background:#e9f5ed;color:#215c38;border:1px solid #d8eadc;box-shadow:none}.score-circle{border:5px solid #b7d9c1;background:#fff;color:#267a47}.score-copy p{color:#4f705a}.score-good{background:#e9f5ed;border-color:#d7ebdd;color:#215c38}.score-mid{background:#fff4df;border-color:#f3e3bd;color:#825b18}.score-mid .score-circle{border-color:#f0d79d;color:#986b18}.score-low{background:#fbecea;border-color:#f1d7d3;color:#963e37}.score-low .score-circle{border-color:#eabbb5;color:#b34c43}
+.score-copy b{font-size:18px}.score-copy p{font-size:13px;line-height:1.55}.report-section{box-shadow:0 2px 9px rgba(29,63,39,.035)}.nutri-cell{background:#f5f8f5}.risk{font-size:10px}.report-product h2{font-size:21px}.report-product p{font-size:13px}.tag{font-size:11px}
+.boot-splash{background:#f6faf6}.boot-splash img{box-shadow:none}.boot-loader i{background:#27834d}
+@media(prefers-reduced-motion:reduce){.scan-line{animation:none}}
