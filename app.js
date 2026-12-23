@@ -2,12 +2,55 @@ const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s
 const STORE='nutriscan_v1';let db=load(),scanner=null,currentProduct=null,scannerRunning=false;
 function load(){try{return JSON.parse(localStorage.getItem(STORE))||{history:[],favourites:[],daily:{date:today(),items:[]}}}catch{return{history:[],favourites:[],daily:{date:today(),items:[]}}}}
 function save(){localStorage.setItem(STORE,JSON.stringify(db))}function today(){return new Date().toISOString().slice(0,10)}function fmt(n,d=1){return Number.isFinite(Number(n))?Number(n).toFixed(d):'—'}function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function toast(t){let e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2600)}function navigate(name){$$('.view').forEach(v=>v.classList.remove('active'));$('#'+name+'View').classList.add('active');$$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.nav===name));if(name==='scanner'){}if(name==='home')renderHome();if(name==='history')renderHistory();if(name==='favourites')renderFavourites();window.scrollTo(0,0)}
+function toast(t){let e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2600)}function navigate(name){$$('.view').forEach(v=>v.classList.remove('active'));$('#'+name+'View').classList.add('active');$$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.nav===name));if(name==='scanner'){$('#cameraStatus').textContent='Camera starts when you tap below.'}if(name==='home')renderHome();if(name==='history')renderHistory();if(name==='favourites')renderFavourites();window.scrollTo(0,0)}
 $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.nav)));$('#openScanner').onclick=()=>navigate('scanner');$('#profileBtn').onclick=()=>navigate('profile');$('#backFromReport').onclick=()=>navigate('home');
 function loading(on,msg='Finding product details...'){$('#loadingModal').classList.toggle('hidden',!on);$('#loadingText').textContent=msg}
 function beep(){try{let C=window.AudioContext||window.webkitAudioContext,c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.22);o.start();o.stop(c.currentTime+.23)}catch{}}
-async function startCamera(){if(!window.Html5Qrcode){toast('Scanner library did not load. Check your internet connection.');return}try{if(!scanner)scanner=new Html5Qrcode('reader',{formatsToSupport:[Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,Html5QrcodeSupportedFormats.UPC_A,Html5QrcodeSupportedFormats.UPC_E,Html5QrcodeSupportedFormats.UPC_EAN_EXTENSION]});await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:250,height:145},aspectRatio:1.1},async code=>{if(!scannerRunning)return;scannerRunning=false;beep();await stopCamera();lookup(code)},()=>{});scannerRunning=true;$('#cameraStatus').textContent='Scanning… hold the barcode steady';$('#startCamera').disabled=true;$('#stopCamera').disabled=false}catch(e){toast('Could not start camera. Allow camera access in Safari settings.');$('#cameraStatus').textContent='Camera unavailable. Check permissions.'}}
-async function stopCamera(){try{if(scanner&&scanner.isScanning)await scanner.stop()}catch{}scannerRunning=false;$('#startCamera').disabled=false;$('#stopCamera').disabled=true;$('#cameraStatus').textContent='Camera stopped.'}
+async function ensureScannerLibrary(){
+  if(window.Html5Qrcode)return;
+  if(window.nutriscanScannerPromise)return window.nutriscanScannerPromise;
+  window.nutriscanScannerPromise=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');script.src='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';script.async=true;
+    script.onload=()=>window.Html5Qrcode?resolve():reject(new Error('Scanner library loaded but was unavailable.'));
+    script.onerror=()=>reject(new Error('Scanner library could not be downloaded. Check your internet connection.'));
+    document.head.appendChild(script);
+  });
+  return window.nutriscanScannerPromise;
+}
+async function startCamera(){
+  const status=$('#cameraStatus'),start=$('#startCamera'),stop=$('#stopCamera');
+  if(!window.isSecureContext){status.textContent='Camera needs a secure HTTPS connection.';toast('Open NUTRISCAN using its https:// address.');return}
+  if(!navigator.mediaDevices?.getUserMedia){status.textContent='This browser does not support camera access.';toast('Try the latest version of Safari.');return}
+  start.disabled=true;status.textContent='Loading scanner…';
+  try{
+    await ensureScannerLibrary();
+    status.textContent='Requesting camera permission…';
+    if(!scanner){
+      const formats=['EAN_13','EAN_8','UPC_A','UPC_E','UPC_EAN_EXTENSION'].map(k=>Html5QrcodeSupportedFormats[k]).filter(v=>v!==undefined);
+      scanner=new Html5Qrcode('reader',{verbose:false,formatsToSupport:formats});
+    }
+    // Explicitly enumerate cameras first: this is more reliable on iOS than
+    // passing only facingMode:'environment' to the decoder.
+    let cameras=await Html5Qrcode.getCameras();
+    if(!cameras?.length)throw new Error('No camera was found. Check Safari camera permission.');
+    let back=cameras.find(c=>/back|rear|environment|wide/i.test(c.label||''))||cameras[cameras.length-1];
+    scannerRunning=true;
+    await scanner.start(back.id,{fps:12,qrbox:(w,h)=>({width:Math.min(Math.floor(w*.86),340),height:Math.min(Math.floor(h*.34),150)}),aspectRatio:1.333,disableFlip:true},async code=>{
+      if(!scannerRunning)return;
+      scannerRunning=false;beep();status.textContent='Barcode found! Looking up product…';
+      await stopCamera(false);lookup(code);
+    },()=>{});
+    status.textContent='Scanning… move the barcode slowly into the frame.';
+    stop.disabled=false;
+  }catch(e){
+    scannerRunning=false;try{if(scanner?.isScanning)await scanner.stop()}catch{}
+    start.disabled=false;stop.disabled=true;
+    const msg=String(e?.message||e);
+    status.textContent=msg.toLowerCase().includes('permission')||msg.toLowerCase().includes('denied')?'Camera permission denied. Allow Camera for Safari in iPhone Settings.':'Camera could not start. Check permission and close other apps using the camera.';
+    toast(status.textContent);
+  }
+}
+async function stopCamera(showMessage=true){try{if(scanner&&scanner.isScanning)await scanner.stop()}catch{}scannerRunning=false;$('#startCamera').disabled=false;$('#stopCamera').disabled=true;if(showMessage)$('#cameraStatus').textContent='Camera stopped. Tap Start camera to scan again.'}
 $('#startCamera').onclick=startCamera;$('#stopCamera').onclick=stopCamera;$('#barcodeForm').onsubmit=e=>{e.preventDefault();let code=$('#barcodeInput').value.trim();if(!/^\d{8,14}$/.test(code)){toast('Enter a valid 8–14 digit barcode.');return}lookup(code)};
 async function lookup(code){loading(true);try{let r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=code,product_name,brands,image_front_url,image_url,quantity,ingredients_text,ingredients_text_en,additives_tags,additives_original_tags,nutriments,nutriscore_grade,nova_group,ecoscore_grade,allergens_tags,labels_tags,categories_tags,serving_size,stores,origins,manufacturing_places`);if(!r.ok)throw Error('Network error');let j=await r.json();if(j.status!==1||!j.product)throw Error('Product not found in the database');let p=normalise(j.product,code);currentProduct=p;addHistory(p);loading(false);renderReport(p);navigate('report')}catch(e){loading(false);toast(e.message==='Product not found in the database'?'We could not find this barcode. Try another product.':'Could not retrieve product details. Check your connection and try again.')}}
 function normalise(p,code){let n=p.nutriments||{};let val=(...keys)=>{for(let k of keys)if(n[k]!==undefined&&n[k]!==null&&n[k]!=='')return Number(n[k]);return null};let additives=(p.additives_tags||p.additives_original_tags||[]).map(x=>x.replace(/^en:/,'').toUpperCase());let product={code,name:p.product_name||'Unnamed product',brand:p.brands||'',image:p.image_front_url||p.image_url||'',quantity:p.quantity||'',ingredients:p.ingredients_text_en||p.ingredients_text||'',additives,nutriScore:p.nutriscore_grade||'',nova:p.nova_group||null,eco:p.ecoscore_grade||'',allergens:p.allergens_tags||[],labels:p.labels_tags||[],categories:p.categories_tags||[],serving:p.serving_size||'',nutrition:{energy:val('energy-kcal_100g','energy-kcal_value'),protein:val('proteins_100g'),fibre:val('fiber_100g'),carbs:val('carbohydrates_100g'),sugars:val('sugars_100g'),fat:val('fat_100g'),sat:val('saturated-fat_100g'),salt:val('salt_100g'),sodium:val('sodium_100g'),sugar:val('sugars_100g'),cholesterol:val('cholesterol_100g'),calcium:val('calcium_100g'),iron:val('iron_100g'),potassium:val('potassium_100g'),vitc:val('vitamin-c_100g'),vitd:val('vitamin-d_100g')}};product.analysis=analyse(product);return product}
@@ -30,3 +73,4 @@ $('#reportContent').innerHTML=`<div class="report-product">${p.image?`<img src="
 $('#logProduct').onclick=()=>{if(db.daily.date!==today())db.daily={date:today(),items:[]};db.daily.items.push({code:p.code,name:p.name,protein:n.protein||0,fibre:n.fibre||0,sugars:n.sugars||0,energy:n.energy||0});save();renderHome();toast('Added to today’s nutrition log.')};$('#saveFavourite').onclick=()=>{if(fav){db.favourites=db.favourites.filter(x=>x.code!==p.code);toast('Removed from favourites.')}else{db.favourites=[p,...db.favourites.filter(x=>x.code!==p.code)];toast('Saved to favourites.')}save();renderReport(p)} }
 $('#clearData').onclick=()=>{if(confirm('Delete all NUTRISCAN history, favourites and daily logs from this device?')){localStorage.removeItem(STORE);db=load();renderHome();toast('Your app data has been cleared.')}};
 renderHome();
+document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>document.querySelector('#bootSplash')?.classList.add('boot-hidden'),650));

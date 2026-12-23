@@ -1,22 +1,22 @@
-NUTRISCAN - iPhone-first PWA prototype
+NUTRISCAN v2.0 — iPhone-first web app
 
-INSTALL
-1. Upload the contents of this folder to the root of a GitHub repository.
-2. Enable GitHub Pages from Settings > Pages > Deploy from branch > main > /(root).
-3. Open the HTTPS GitHub Pages URL in Safari on iPhone.
-4. Allow camera access when prompted. Tap Share > Add to Home Screen.
+PUBLISH / UPDATE
+1. Upload the CONTENTS of this folder to the root of your GitHub Pages repository.
+2. Replace existing files when GitHub asks. Upload the updated assets folder too.
+3. Commit the changes and wait for the green github-pages deployment.
+4. Open the HTTPS Pages address. On iPhone, refresh Safari; if the Home Screen icon is stale, remove the old shortcut and add it again.
 
-FEATURES
-- Barcode scanning using the rear camera (html5-qrcode loaded from CDN)
-- Manual barcode entry fallback
-- Product lookup through Open Food Facts API
-- Product photo, nutrition facts, ingredients, allergens, additive notes
-- Transparent prototype health score out of 100
-- Local scan history, favourites and daily log
+SCANNING
+- Open the Scanner tab and tap Start camera.
+- Allow camera access when Safari asks.
+- Use good lighting, keep the barcode flat and steady, and move it closer/further until it focuses.
+- If camera access fails, check iPhone Settings > Safari > Camera, close other apps using the camera, and reload the HTTPS site.
+- You can always type the 8–14 digit barcode manually.
+- Barcode scanning uses html5-qrcode from unpkg CDN; the device needs internet access.
 
-IMPORTANT LIMITATIONS
-- This is a prototype, not a medical or clinically validated nutrition scoring system.
-- The database may have missing, user-submitted or outdated product information. Always check packaging and allergen labels.
-- Additive profiles are a small starter reference, not a complete additive database. Unknown additives are explicitly marked unverified.
-- iPhone camera access requires HTTPS and user permission. The scanner library and Google Fonts are loaded from CDNs, so internet is required.
-- Data is stored locally in the browser. Clearing Safari website data can erase it. This prototype does not sync across devices or back up data.
+DATA
+Product lookups use the Open Food Facts API. Product records can be incomplete, outdated or user-submitted. Always check the physical package, especially for allergens.
+Scan history, favourites and daily logs are stored locally in this browser and can be erased by clearing website data.
+
+HEALTH INFORMATION
+The NUTRISCAN score is an educational prototype estimate, not an official or clinically validated health rating. Additive labels describe limited evidence/context and do not diagnose risk for an individual.

@@ -1,1 +1,14 @@
-{"name":"NUTRISCAN","short_name":"NUTRISCAN","start_url":"./","scope":"./","display":"standalone","background_color":"#f5f9f6","theme_color":"#f5faf6","description":"Understand what's in your food.","icons":[{"src":"assets/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"assets/icon-512.png","sizes":"512x512","type":"image/png"}]}
+{
+  "name": "NUTRISCAN",
+  "short_name": "NUTRISCAN",
+  "description": "Understand what's in your food.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7faf7",
+  "theme_color": "#147a43",
+  "icons": [
+    {"src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
